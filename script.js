@@ -554,6 +554,60 @@ function initLoader() {
 }
 
 /* ============================================================
+   PROJECT IMAGE CAROUSEL
+   ============================================================ */
+function initProjectCarousels() {
+  document.querySelectorAll("[data-carousel]").forEach((carousel) => {
+    const track = carousel.querySelector(".carousel-track");
+    const slides = carousel.querySelectorAll(".carousel-slide");
+    const prevBtn = carousel.querySelector(".carousel-prev");
+    const nextBtn = carousel.querySelector(".carousel-next");
+    const dots = carousel.querySelectorAll(".carousel-dot");
+
+    if (!track || !slides.length) return;
+
+    function getActiveIndex() {
+      const slideWidth = track.clientWidth || 1;
+      return Math.round(track.scrollLeft / slideWidth);
+    }
+
+    function goToSlide(index) {
+      const clamped = (index + slides.length) % slides.length;
+      track.scrollTo({
+        left: clamped * track.clientWidth,
+        behavior: "smooth",
+      });
+    }
+
+    function updateDots() {
+      const active = getActiveIndex();
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("active", i === active);
+      });
+    }
+
+    prevBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(getActiveIndex() - 1);
+    });
+
+    nextBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(getActiveIndex() + 1);
+    });
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goToSlide(index);
+      });
+    });
+
+    track.addEventListener("scroll", updateDots, { passive: true });
+  });
+}
+
+/* ============================================================
    INIT
    ============================================================ */
 document.addEventListener("DOMContentLoaded", () => {
@@ -567,6 +621,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initSkills();
   initTabs();
   initModal();
+  initProjectCarousels();
   initSmoothScroll();
   initImageFallback();
 });
