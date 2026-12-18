@@ -566,6 +566,9 @@ function initProjectCarousels() {
 
     if (!track || !slides.length) return;
 
+    let autoScrollTimer = null;
+    const autoScrollIntervalMs = 3000;
+
     function getActiveIndex() {
       const slideWidth = track.clientWidth || 1;
       return Math.round(track.scrollLeft / slideWidth);
@@ -586,24 +589,53 @@ function initProjectCarousels() {
       });
     }
 
+    function startAutoScroll() {
+      if (slides.length <= 1 || autoScrollTimer) return;
+      autoScrollTimer = setInterval(() => {
+        goToSlide(getActiveIndex() + 1);
+      }, autoScrollIntervalMs);
+    }
+
+    function stopAutoScroll() {
+      if (!autoScrollTimer) return;
+      clearInterval(autoScrollTimer);
+      autoScrollTimer = null;
+    }
+
+    function restartAutoScroll() {
+      stopAutoScroll();
+      startAutoScroll();
+    }
+
     prevBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       goToSlide(getActiveIndex() - 1);
+      restartAutoScroll();
     });
 
     nextBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       goToSlide(getActiveIndex() + 1);
+      restartAutoScroll();
     });
 
     dots.forEach((dot, index) => {
       dot.addEventListener("click", (e) => {
         e.stopPropagation();
         goToSlide(index);
+        restartAutoScroll();
       });
     });
 
     track.addEventListener("scroll", updateDots, { passive: true });
+    carousel.addEventListener("mouseenter", stopAutoScroll);
+    carousel.addEventListener("mouseleave", startAutoScroll);
+    carousel.addEventListener("touchstart", stopAutoScroll, { passive: true });
+    carousel.addEventListener("touchend", startAutoScroll, { passive: true });
+    carousel.addEventListener("focusin", stopAutoScroll);
+    carousel.addEventListener("focusout", startAutoScroll);
+
+    startAutoScroll();
   });
 }
 
